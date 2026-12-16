@@ -30,6 +30,7 @@ public final class OriginHouseMod {
     private World freshOverworld;
     private WorldServer activeWorld;
     private FirstArrival arrival;
+    private HouseInitialization initialization;
 
     @Mod.EventHandler
     public void configure(FMLPreInitializationEvent event) {
@@ -55,7 +56,8 @@ public final class OriginHouseMod {
     @Mod.EventHandler
     public void started(FMLServerStartedEvent event) {
         activeWorld = FMLCommonHandler.instance().getMinecraftServerInstance().getWorld(0);
-        arrival = HouseInitialization.start(activeWorld, activeWorld == freshOverworld, placement);
+        initialization = new HouseInitialization(activeWorld);
+        arrival = initialization.start(activeWorld, activeWorld == freshOverworld, placement);
         freshOverworld = null;
     }
 
@@ -78,7 +80,15 @@ public final class OriginHouseMod {
         }
     }
 
+    @SubscribeEvent
+    public void saved(WorldEvent.Save event) {
+        if (event.getWorld() == activeWorld && initialization != null) {
+            initialization.saved();
+        }
+    }
+
     private void resetSession() {
+        initialization = null;
         arrival = null;
         freshOverworld = null;
         activeWorld = null;

@@ -23,12 +23,12 @@ class HouseHistoryTest {
     void intentIsVisibleBeforeCompletionAndSurvivesReplacement(@TempDir Path dir) throws IOException {
         HouseHistory history = new HouseHistory(dir);
         assertTrue(history.absent());
-        history.record("started", BlockPos.ORIGIN, null, null, -1);
+        history.record(HouseHistory.State.STARTED, BlockPos.ORIGIN, null, null, -1);
         assertFalse(new HouseHistory(dir).absent());
         Path file = dir.resolve("originhouse-start.txt");
         assertEquals("1 started 0 -1", Files.readAllLines(file).get(0));
         BlockPos marker = new BlockPos(5, 70, 9);
-        history.record("placed", BlockPos.ORIGIN, marker, EnumFacing.SOUTH, 3);
+        history.record(HouseHistory.State.PLACED, BlockPos.ORIGIN, marker, EnumFacing.SOUTH, 3);
         assertFalse(new HouseHistory(dir).absent());
         assertEquals("1 placed 0 3 " + marker.toLong() + " south", Files.readAllLines(file).get(0));
     }

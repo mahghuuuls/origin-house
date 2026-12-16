@@ -13,6 +13,13 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class HousePlacementTest {
     @Test
+    void capsUncertainRecoveryLoads() {
+        assertTrue(HousePlacement.bounded(new BlockPos(-16, 0, -16), new BlockPos(239, 100, 239)));
+        assertFalse(HousePlacement.bounded(new BlockPos(-16, 0, -16), new BlockPos(240, 100, 239)));
+        assertFalse(HousePlacement.bounded(BlockPos.ORIGIN, new BlockPos(-1, 10, 10)));
+    }
+
+    @Test
     void rejectsMissingAndAmbiguousSpawn() {
         MarkerPosition spawn = new MarkerPosition("spawn", BlockPos.ORIGIN, EnumFacing.NORTH);
         MarkerPosition door = new MarkerPosition("door", BlockPos.ORIGIN, EnumFacing.WEST);

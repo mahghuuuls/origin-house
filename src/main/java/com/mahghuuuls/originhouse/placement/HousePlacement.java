@@ -8,6 +8,7 @@ import java.util.List;
 import com.mahghuuuls.originhouse.config.HouseSettings;
 import com.mahghuuuls.structureabstractions.api.MarkerPosition;
 import com.mahghuuuls.structureabstractions.api.PlacementAnswer;
+import com.mahghuuuls.structureabstractions.api.PlacementView;
 import com.mahghuuuls.structureabstractions.api.RequiredChunks;
 import com.mahghuuuls.structureabstractions.api.StructureAbstractionsApi;
 import com.mahghuuuls.structureabstractions.api.StructureRegistrationEvent;
@@ -105,6 +106,64 @@ public final class HousePlacement {
         return settings.template == null && settings.error == null;
     }
 
+    /** Only the saved request can prove completion. Never re-register or rebuild a missing template here. */
+    public Result recover(WorldServer world) {
+        PlacementAnswer answer = StructureAbstractionsApi.lookup(world, KEY);
+        PlacementView view = answer.placement();
+        if (answer.status() == PlacementAnswer.Status.UNRESOLVED && view != null
+                && TYPE.equals(view.structureType()) && view.dimension() == 0) {
+            BlockPos low = view.anchor();
+            BlockPos high = view.highestCorner();
+            if (bounded(low, high)) {
+                for (int x = low.getX() >> 4; x <= high.getX() >> 4; x++) {
+                    for (int z = low.getZ() >> 4; z <= high.getZ() >> 4; z++) {
+                        if (world.getChunkProvider().isChunkGeneratedAt(x, z)) {
+                            world.getChunkProvider().provideChunk(x, z);
+                        }
+                    }
+                }
+                answer = StructureAbstractionsApi.lookup(world, KEY);
+                view = answer.placement();
+            }
+        }
+        if (answer.status() != PlacementAnswer.Status.COMPLETED || view == null || !view.completed()
+                || !TYPE.equals(view.structureType()) || view.dimension() != 0) {
+            return refused(answer);
+        }
+        MarkerPosition spawn = uniqueSpawn(answer.markers());
+        if (spawn == null || !inside(spawn.pos(), view.anchor(), view.highestCorner())) {
+            return new Result(null, null, view.id(), "Missing or inconsistent saved spawn marker");
+        }
+        return new Result(spawn.pos(), spawn.facing(), view.id());
+    }
+
+    /** A terminal decision may still need to exclude a partial footprint. Never reopen the request. */
+    public BlockPos[] unfinishedBounds(WorldServer world) {
+        PlacementAnswer answer = StructureAbstractionsApi.lookup(world, KEY);
+        PlacementView view = answer.placement();
+        if (view != null && TYPE.equals(view.structureType()) && view.dimension() == 0
+                && (answer.status() == PlacementAnswer.Status.UNRESOLVED
+                || answer.status() == PlacementAnswer.Status.SUSPENDED)) {
+            return new BlockPos[] {view.anchor(), view.highestCorner()};
+        }
+        return null;
+    }
+
+    static boolean bounded(BlockPos low, BlockPos high) {
+        // Cap recovery I/O even when the saved corners are corrupt.
+        long width = 1L + (high.getX() >> 4) - (low.getX() >> 4);
+        long length = 1L + (high.getZ() >> 4) - (low.getZ() >> 4);
+        return low.getX() <= high.getX() && low.getZ() <= high.getZ()
+                && low.getX() >= -30000000 && high.getX() < 30000000
+                && low.getZ() >= -30000000 && high.getZ() < 30000000 && width * length <= 256;
+    }
+
+    private static boolean inside(BlockPos pos, BlockPos low, BlockPos high) {
+        return low.getX() <= pos.getX() && pos.getX() <= high.getX()
+                && low.getY() <= pos.getY() && pos.getY() <= high.getY()
+                && low.getZ() <= pos.getZ() && pos.getZ() <= high.getZ();
+    }
+
     public Result place(WorldServer world, BlockPos target, Rotation turn) {
         if (error != null || marker == null) {
             return new Result(error == null ? "No template selected" : error);
@@ -125,14 +184,19 @@ public final class HousePlacement {
         }
         PlacementAnswer answer = StructureAbstractionsApi.request(world, TYPE, anchor.getX(), anchor.getZ(), turn, KEY);
         if (answer.status() != PlacementAnswer.Status.COMPLETED) {
-            return new Result(answer.status() + " " + answer.text());
+            return refused(answer);
         }
         MarkerPosition landed = uniqueSpawn(answer.markers());
         if (landed == null || landed.pos().getX() != target.getX() || landed.pos().getZ() != target.getZ()
                 || landed.facing() != turn.rotate(marker.facing())) {
-            return new Result("Unexpected transformed spawn marker");
+            return new Result(null, null, answer.placement().id(), "Unexpected transformed spawn marker");
         }
         return new Result(landed.pos(), landed.facing(), answer.placement().id());
+    }
+
+    private static Result refused(PlacementAnswer answer) {
+        PlacementView view = answer.placement();
+        return new Result(null, null, view == null ? -1 : view.id(), answer.status() + " " + answer.text());
     }
 
     public static final class Result {
