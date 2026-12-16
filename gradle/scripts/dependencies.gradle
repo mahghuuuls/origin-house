@@ -1,0 +1,80 @@
+import java.security.MessageDigest
+
+apply from: 'gradle/scripts/helpers.gradle'
+
+repositories {
+    // Other repositories described by default:
+    // CleanroomMC: https://maven.cleanroommc.com
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'CleanroomMC CurseMaven'
+                url 'https://curse.cleanroommc.com'
+            }
+        }
+        filter {
+            includeGroup 'curse.maven'
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            maven {
+                name 'Modrinth'
+                url 'https://api.modrinth.com/maven'
+            }
+        }
+        filter {
+            includeGroup 'maven.modrinth'
+        }
+    }
+    mavenLocal() // Must be last for caching to work
+}
+
+configurations {
+    shade
+    implementation.extendsFrom shade
+}
+
+def sha256 = { File jar ->
+    MessageDigest.getInstance('SHA-256').digest(jar.bytes).encodeHex().toString()
+}
+
+dependencies {
+    // Include StripLatestForgeRequirements by default for the dev env, saves everyone a hassle
+    runtimeOnly 'com.cleanroommc:strip-latest-forge-requirements:1.0'
+    // Include OSXNarratorBlocker by default for the dev env, for M1+ Macs
+    runtimeOnly 'com.cleanroommc:osxnarratorblocker:1.0'
+
+    // Local pre-release API. The published parent replaces this input before distribution.
+    def structures = file('libs/structureabstractions-1.2.0.jar')
+    if (!structures.isFile() || sha256(structures) != 'f7b2009647303b38b17dafd3ddc50b86d7b3ae186259780a2e0e743869740aa4') {
+        throw new GradleException('Expected the approved Structure Abstractions 1.2.0 test JAR in libs/')
+    }
+    implementation rfg.deobf(files(structures))
+
+    def toolkit = file('libs/agenttesttoolkit-1.13.0.jar')
+    if (toolkit.isFile()) {
+        if (sha256(toolkit) != '7704aadfaf08a61ab4d5727d034f435316833a7753460a5f4bb47f5895a29cb7') {
+            throw new GradleException('Unexpected Agent Test Toolkit 1.13.0 checksum')
+        }
+        runtimeOnly rfg.deobf(files(toolkit))
+    }
+}
+
+// Need reobfJar to use uber jars, so dependencies that are shaded in are present
+// Only redirect reobfJar through shadowJar when there's actually something to shade
+if (!configurations.shade.dependencies.empty) {
+    tasks.named('reobfJar').configure {
+        inputJar.set(tasks.named('shadowJar').flatMap({ it.archiveFile }))
+    }
+}
+
+// By default, it will use a "uberdev" suffix, and only pack shade configuration dependencies
+// Uberdev: dev jar w/ dependencies, NOT a reobfuscated artifact!
+// The end result (reobfJar) will have a non-suffixed name, as unlike normal shading envs, reobfJar is the end task
+tasks.shadowJar {
+    // Shadow wires shadowJar into the assemble task, so it runs even when nothing is shaded
+    enabled = !project.configurations.shade.dependencies.empty
+    archiveClassifier = 'uberdev'
+    configurations = [ project.configurations.shade ]
+}
