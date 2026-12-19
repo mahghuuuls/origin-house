@@ -4,6 +4,7 @@ import com.mahghuuuls.originhouse.arrival.FirstArrival;
 import com.mahghuuuls.originhouse.config.HouseSettings;
 import com.mahghuuuls.originhouse.placement.HousePlacement;
 import com.mahghuuuls.originhouse.world.HouseInitialization;
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraftforge.common.MinecraftForge;
@@ -16,6 +17,7 @@ import net.minecraftforge.fml.common.event.FMLPreInitializationEvent;
 import net.minecraftforge.fml.common.event.FMLServerStartedEvent;
 import net.minecraftforge.fml.common.event.FMLServerStoppedEvent;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
+import net.minecraftforge.fml.common.gameevent.PlayerEvent.PlayerLoggedInEvent;
 
 @Mod(
         modid = Tags.MOD_ID,
@@ -65,6 +67,13 @@ public final class OriginHouseMod {
     public void loadingPlayer(PlayerEvent.LoadFromFile event) {
         if (arrival != null && event.getEntityPlayer().world == activeWorld) {
             arrival.load(event, activeWorld);
+        }
+    }
+
+    @SubscribeEvent
+    public void joined(PlayerLoggedInEvent event) {
+        if (arrival != null && event.player instanceof EntityPlayerMP && event.player.world == activeWorld) {
+            arrival.joined((EntityPlayerMP) event.player, activeWorld);
         }
     }
 
