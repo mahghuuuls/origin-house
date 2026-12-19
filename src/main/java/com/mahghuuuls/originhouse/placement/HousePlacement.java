@@ -1,9 +1,12 @@
 package com.mahghuuuls.originhouse.placement;
 
 import java.io.File;
-import java.io.FileInputStream;
 import java.io.IOException;
 import java.util.List;
+import java.io.ByteArrayInputStream;
+import java.nio.file.Files;
+import com.google.common.hash.Hashing;
+import net.minecraft.nbt.NBTTagCompound;
 
 import com.mahghuuuls.originhouse.config.HouseSettings;
 import com.mahghuuuls.structureabstractions.api.MarkerPosition;
@@ -28,6 +31,8 @@ public final class HousePlacement {
     private static final String KEY = "originhouse:start";
     private final HouseSettings settings;
     private final File directory;
+    private NBTTagCompound template;
+    private String fingerprint = "-";
     private int width;
     private int length;
     private String error;
@@ -64,8 +69,11 @@ public final class HousePlacement {
         }
         // The provider exposes local marker coordinates but its request takes the rotated minimum corner.
         File file = new File(new File(directory, settings.template.getNamespace()), settings.template.getPath() + ".nbt");
-        try (FileInputStream input = new FileInputStream(file)) {
-            NBTTagList size = CompressedStreamTools.readCompressed(input).getTagList("size", 3);
+        try {
+            byte[] bytes = Files.readAllBytes(file.toPath());
+            template = CompressedStreamTools.readCompressed(new ByteArrayInputStream(bytes));
+            fingerprint = Hashing.sha256().hashBytes(bytes).toString();
+            NBTTagList size = template.getTagList("size", 3);
             width = size.getIntAt(0);
             length = size.getIntAt(2);
             if (size.tagCount() != 3 || width <= 0 || length <= 0) {
@@ -102,6 +110,16 @@ public final class HousePlacement {
         }
     }
 
+    public String fingerprint() {
+        return fingerprint;
+    }
+
+    private Result completed(MarkerPosition spawn, PlacementView view) {
+        PlacedTemplate placed = error == null && view.template().equals(settings.template)
+                ? new PlacedTemplate(template, view.anchor(), view.highestCorner(), view.rotation()) : null;
+        return new Result(spawn.pos(), spawn.facing(), view.id(), null, placed);
+    }
+
     public boolean disabled() {
         return settings.template == null && settings.error == null;
     }
@@ -134,7 +152,7 @@ public final class HousePlacement {
         if (spawn == null || !inside(spawn.pos(), view.anchor(), view.highestCorner())) {
             return new Result(null, null, view.id(), "Missing or inconsistent saved spawn marker");
         }
-        return new Result(spawn.pos(), spawn.facing(), view.id());
+        return completed(spawn, view);
     }
 
     /** A terminal decision may still need to exclude a partial footprint. Never reopen the request. */
@@ -191,7 +209,7 @@ public final class HousePlacement {
                 || landed.facing() != turn.rotate(marker.facing())) {
             return new Result(null, null, answer.placement().id(), "Unexpected transformed spawn marker");
         }
-        return new Result(landed.pos(), landed.facing(), answer.placement().id());
+        return completed(landed, answer.placement());
     }
 
     private static Result refused(PlacementAnswer answer) {
@@ -209,11 +227,14 @@ public final class HousePlacement {
             this(null, null, -1, failure);
         }
 
-        private Result(BlockPos position, EnumFacing facing, long placementId) {
-            this(position, facing, placementId, null);
-        }
+        public final PlacedTemplate placed;
 
         private Result(BlockPos position, EnumFacing facing, long placementId, String failure) {
+            this(position, facing, placementId, failure, null);
+        }
+
+        private Result(BlockPos position, EnumFacing facing, long placementId, String failure, PlacedTemplate placed) {
+            this.placed = placed;
             this.position = position;
             this.facing = facing;
             this.placementId = placementId;

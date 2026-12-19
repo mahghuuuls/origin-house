@@ -4,6 +4,7 @@ import java.io.IOException;
 
 import com.mahghuuuls.originhouse.arrival.FirstArrival;
 import com.mahghuuuls.originhouse.placement.HousePlacement;
+import com.mahghuuuls.originhouse.equipment.FurnitureRepair;
 import com.mahghuuuls.originhouse.world.HouseHistory.Entry;
 import com.mahghuuuls.originhouse.world.HouseHistory.State;
 import net.minecraft.util.Rotation;
@@ -41,9 +42,9 @@ public final class HouseInitialization {
                 LOG.info("No template selected. Keeping vanilla spawn at {}", original);
                 return null;
             }
-            Entry intent = history.record(State.STARTED, original, null, null, -1);
-            HousePlacement.Result result = placement.place(world, original, Rotation.CLOCKWISE_90);
-            return protect(world, placement, decide(world, intent, result, false));
+            Entry intent = history.record(State.STARTED, original, null, null, -1, placement.fingerprint());
+            HousePlacement.Result result = placement.place(world, original, Rotation.values()[(int) (world.getSeed() >>> 1) & 3]);
+            return protect(world, placement, decide(world, intent, result, false, true));
         } catch (IOException failure) {
             LOG.error("Cannot establish house history. Leaving spawn unchanged", failure);
             return protect(world, placement, null);
@@ -74,14 +75,28 @@ public final class HouseInitialization {
         }
         HousePlacement.Result result = placement.recover(world);
         LOG.info("House recovery {}: {}", saved.state, result.failure == null ? "COMPLETED" : result.failure);
-        return decide(world, saved, result, true);
+        return decide(world, saved, result, true, saved.equipment.equals(placement.fingerprint()));
     }
 
-    private FirstArrival decide(WorldServer world, Entry saved, HousePlacement.Result result, boolean recovering)
+    private FirstArrival decide(WorldServer world, Entry saved, HousePlacement.Result result, boolean recovering,
+                                boolean sameTemplate)
             throws IOException {
         String failure = result.failure;
         if (failure == null && !saved.matches(result.placementId, result.position, result.facing)) {
             failure = "placement identity or marker changed";
+        }
+        String equipment = saved.equipment;
+        if (failure == null && saved.state == State.STARTED) {
+            try {
+                if (!sameTemplate || result.placed == null) {
+                    throw new IllegalArgumentException("Original template unavailable or changed");
+                }
+                equipment = FurnitureRepair.restore(world, result.placed) ? "restored" : "none";
+            } catch (RuntimeException problem) {
+                equipment = "failed";
+                LOG.warn("Check storage equipment at {} in house {}. Repair failed: {}", result.position,
+                        result.placementId, problem.toString());
+            }
         }
         boolean acknowledged = saved.state == State.ACKNOWLEDGED;
         if (failure == null && !acknowledged && !FirstArrival.safe(world, result.position)) {
@@ -106,7 +121,7 @@ public final class HouseInitialization {
                 LOG.warn("Preserving a changed world spawn at {}", current);
                 return null;
             }
-            pending = history.record(State.PLACED, saved.original, result.position, result.facing, result.placementId);
+            pending = history.record(State.PLACED, saved.original, result.position, result.facing, result.placementId, equipment);
             world.setSpawnPoint(result.position);
             LOG.info("Completed house {} at tick {} with {} players. Spawn {} facing {}", result.placementId,
                     world.getMinecraftServer().getTickCounter(), world.playerEntities.size(), result.position, result.facing);

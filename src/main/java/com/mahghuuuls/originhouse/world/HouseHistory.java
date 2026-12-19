@@ -31,8 +31,14 @@ final class HouseHistory {
         final BlockPos marker;
         final EnumFacing facing;
         final long id;
+        final String equipment;
 
         Entry(State state, BlockPos original, BlockPos marker, EnumFacing facing, long id) {
+            this(state, original, marker, facing, id, "-");
+        }
+
+        Entry(State state, BlockPos original, BlockPos marker, EnumFacing facing, long id, String equipment) {
+            this.equipment = equipment;
             this.state = state;
             this.original = original;
             this.marker = marker;
@@ -71,14 +77,19 @@ final class HouseHistory {
         }
         String[] fields = new String(Files.readAllBytes(file), StandardCharsets.UTF_8).trim().split(" ");
         try {
-            if (fields.length < 4 || !"1".equals(fields[0])) {
+            boolean extended = "2".equals(fields[0]);
+            if (fields.length < 4 || (!extended && !"1".equals(fields[0]))) {
                 throw new IllegalArgumentException();
             }
             State state = State.valueOf(fields[1].toUpperCase(Locale.ROOT));
             BlockPos original = BlockPos.fromLong(Long.parseLong(fields[2]));
             long id = Long.parseLong(fields[3]);
             boolean placed = state == State.PLACED || state == State.ACKNOWLEDGED || state == State.RESTORING;
-            if (fields.length != (placed ? 6 : 4) || id == 0 || id < -1 || (placed && id <= 0)
+            String equipment = extended ? fields[fields.length - 1] : "-";
+            if (extended && !equipment.matches(state == State.STARTED ? "[a-f0-9]{64}" : "none|restored|failed")) {
+                throw new IllegalArgumentException();
+            }
+            if (fields.length != (placed ? 6 : 4) + (extended ? 1 : 0) || id == 0 || id < -1 || (placed && id <= 0)
                     || (state == State.STARTED || state == State.SKIPPED) && id != -1) {
                 throw new IllegalArgumentException();
             }
@@ -87,7 +98,7 @@ final class HouseHistory {
             if (!valid(original) || placed && (!valid(marker) || facing == null || facing.getAxis().isVertical())) {
                 throw new IllegalArgumentException();
             }
-            return new Entry(state, original, marker, facing, id);
+            return new Entry(state, original, marker, facing, id, equipment);
         } catch (IllegalArgumentException invalid) {
             throw new IOException("Invalid or incompatible Origin House record", invalid);
         }
@@ -116,7 +127,7 @@ final class HouseHistory {
         if (pending.state == State.RESTORING && !pending.marker.equals(persisted)) {
             record(State.INTERRUPTED, pending.original, null, null, pending.id);
         } else if (pending.state == State.PLACED && pending.marker.equals(persisted)) {
-            record(State.ACKNOWLEDGED, pending.original, pending.marker, pending.facing, pending.id);
+            record(State.ACKNOWLEDGED, pending.original, pending.marker, pending.facing, pending.id, pending.equipment);
         } else {
             return false;
         }
@@ -124,9 +135,17 @@ final class HouseHistory {
     }
 
     Entry record(State state, BlockPos original, BlockPos marker, EnumFacing facing, long id) throws IOException {
-        String line = "1 " + state.name().toLowerCase(Locale.ROOT) + " " + original.toLong() + " " + id;
+        return record(state, original, marker, facing, id, "-");
+    }
+
+    Entry record(State state, BlockPos original, BlockPos marker, EnumFacing facing, long id, String equipment)
+            throws IOException {
+        String line = ("-".equals(equipment) ? "1 " : "2 ") + state.name().toLowerCase(Locale.ROOT) + " " + original.toLong() + " " + id;
         if (marker != null) {
             line += " " + marker.toLong() + " " + facing.getName();
+        }
+        if (!"-".equals(equipment)) {
+            line += " " + equipment;
         }
         Path pending = file.resolveSibling(file.getFileName() + ".tmp");
         try (FileChannel channel = FileChannel.open(pending, StandardOpenOption.CREATE,
@@ -138,6 +157,6 @@ final class HouseHistory {
             channel.force(true);
         }
         Files.move(pending, file, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING);
-        return new Entry(state, original, marker, facing, id);
+        return new Entry(state, original, marker, facing, id, equipment);
     }
 }

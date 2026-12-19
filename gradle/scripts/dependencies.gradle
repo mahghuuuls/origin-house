@@ -46,8 +46,8 @@ dependencies {
     runtimeOnly 'com.cleanroommc:osxnarratorblocker:1.0'
 
     // Local pre-release API. The published parent replaces this input before distribution.
-    def structures = file('libs/structureabstractions-1.2.0.jar')
-    if (!structures.isFile() || sha256(structures) != 'f7b2009647303b38b17dafd3ddc50b86d7b3ae186259780a2e0e743869740aa4') {
+    def structures = file('libs/structureabstractions-1.2.0-test3.jar')
+    if (!structures.isFile() || sha256(structures) != 'a5ec8856624d93b2bd2263490852be61e65f0b8670dae1c4ed0e62403f2ea280') {
         throw new GradleException('Expected the approved Structure Abstractions 1.2.0 test JAR in libs/')
     }
     implementation rfg.deobf(files(structures))
