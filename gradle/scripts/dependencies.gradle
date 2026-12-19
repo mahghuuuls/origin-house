@@ -45,17 +45,13 @@ dependencies {
     // Include OSXNarratorBlocker by default for the dev env, for M1+ Macs
     runtimeOnly 'com.cleanroommc:osxnarratorblocker:1.0'
 
-    // Local pre-release API. The published parent replaces this input before distribution.
-    def structures = file('libs/structureabstractions-1.2.0-test3.jar')
-    if (!structures.isFile() || sha256(structures) != 'a5ec8856624d93b2bd2263490852be61e65f0b8670dae1c4ed0e62403f2ea280') {
-        throw new GradleException('Expected the approved Structure Abstractions 1.2.0 test JAR in libs/')
-    }
-    implementation rfg.deobf(files(structures))
+    // Structure Abstractions 1.2.0 for Minecraft 1.12.2.
+    implementation rfg.deobf('curse.maven:structure-abstractions-1843564:10451708')
 
-    def toolkit = file('libs/agenttesttoolkit-1.13.0.jar')
+    def toolkit = file('libs/agenttesttoolkit-1.14.0.jar')
     if (toolkit.isFile()) {
-        if (sha256(toolkit) != '7704aadfaf08a61ab4d5727d034f435316833a7753460a5f4bb47f5895a29cb7') {
-            throw new GradleException('Unexpected Agent Test Toolkit 1.13.0 checksum')
+        if (sha256(toolkit) != '9594bf8e8298d97607328e4722779480755202e2987259ed8905e138f2bbbe55') {
+            throw new GradleException('Unexpected Agent Test Toolkit 1.14.0 checksum')
         }
         runtimeOnly rfg.deobf(files(toolkit))
     }
