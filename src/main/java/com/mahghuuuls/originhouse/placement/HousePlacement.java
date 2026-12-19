@@ -2,6 +2,11 @@ package com.mahghuuuls.originhouse.placement;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.Reader;
+import java.nio.charset.StandardCharsets;
+import com.google.gson.JsonParser;
+import net.minecraftforge.fml.common.registry.ForgeRegistries;
+import com.mahghuuuls.structureabstractions.api.RejectionReason;
 import java.util.List;
 import java.io.ByteArrayInputStream;
 import java.nio.file.Files;
@@ -31,6 +36,7 @@ public final class HousePlacement {
     private static final String KEY = "originhouse:start";
     private final HouseSettings settings;
     private final File directory;
+    private Footprint footprint;
     private NBTTagCompound template;
     private String fingerprint = "-";
     private int width;
@@ -48,13 +54,20 @@ public final class HousePlacement {
     public void register(StructureRegistrationEvent event) {
         if (settings.template != null) {
             event.register(TYPE, StructureTypeSpec.builder().packTemplate(settings.template)
-                    .allowDimensions(0).onlyOnRequest().rotations(Rotation.values())
+                    .allowDimensions(0).biomeCheck(StructureTypeSpec.BiomeCheck.FOOTPRINT)
+                    .allowBiomes(settings.whitelist.toArray(new ResourceLocation[0]))
+                    .denyBiomes(settings.blacklist.toArray(new ResourceLocation[0]))
+                    .onlyOnRequest().rotations(Rotation.values())
                     .occurrenceLimit(1, StructureTypeSpec.LimitScope.SAVE).build());
         }
     }
 
     public void validate() {
         if (settings.template == null) {
+            return;
+        }
+        error = settings.validateBiomes(ForgeRegistries.BIOMES::containsKey);
+        if (error != null) {
             return;
         }
         TypeStatus status = StructureAbstractionsApi.typeStatus(TYPE);
@@ -78,9 +91,14 @@ public final class HousePlacement {
             length = size.getIntAt(2);
             if (size.tagCount() != 3 || width <= 0 || length <= 0) {
                 error = "Invalid template dimensions in " + file.getName();
+                return;
+            }
+            File sidecar = new File(file.getParentFile(), file.getName().replaceFirst("[.]nbt$", ".sa.json"));
+            try (Reader reader = Files.newBufferedReader(sidecar.toPath(), StandardCharsets.UTF_8)) {
+                footprint = Footprint.read(template, new JsonParser().parse(reader).getAsJsonObject(), marker.pos());
             }
         } catch (IOException | RuntimeException failure) {
-            error = "Cannot read dimensions of " + settings.template + ": " + failure.getMessage();
+            error = "Cannot read footprint of " + settings.template + ": " + failure.getMessage();
         }
     }
 
@@ -182,14 +200,26 @@ public final class HousePlacement {
                 && low.getZ() <= pos.getZ() && pos.getZ() <= high.getZ();
     }
 
-    public Result place(WorldServer world, BlockPos target, Rotation turn) {
+    public HouseSettings settings() {
+        return settings;
+    }
+
+    public Footprint footprint() {
+        return footprint;
+    }
+
+    public String unavailable(WorldServer world) {
         if (error != null || marker == null) {
-            return new Result(error == null ? "No template selected" : error);
+            return error == null ? "No template selected" : error;
         }
         PlacementAnswer previous = StructureAbstractionsApi.lookup(world, KEY);
         if (previous.status() != PlacementAnswer.Status.NOT_FOUND) {
-            return new Result("Existing placement: " + previous.status() + " " + previous.text());
+            return "Existing placement: " + previous.status() + " " + previous.text();
         }
+        return null;
+    }
+
+    public Result place(WorldServer world, BlockPos target, Rotation turn) {
         BlockPos anchor = corner(target, marker.pos(), width, length, turn);
         RequiredChunks range = StructureAbstractionsApi.requiredChunks(TYPE, anchor.getX(), anchor.getZ(), turn);
         if (range == null) {
@@ -201,6 +231,11 @@ public final class HousePlacement {
             }
         }
         PlacementAnswer answer = StructureAbstractionsApi.request(world, TYPE, anchor.getX(), anchor.getZ(), turn, KEY);
+        if (answer.status() == PlacementAnswer.Status.REJECTED && answer.rejectionReason() != null
+                && answer.rejectionReason() != RejectionReason.DIMENSION && answer.rejectionReason() != RejectionReason.LIMIT
+                && answer.rejectionReason() != RejectionReason.INVALID) {
+            return Result.rejection(answer.text());
+        }
         if (answer.status() != PlacementAnswer.Status.COMPLETED) {
             return refused(answer);
         }
@@ -223,7 +258,13 @@ public final class HousePlacement {
         public final long placementId;
         public final String failure;
 
-        private Result(String failure) {
+        public final boolean retryable;
+
+        public static Result rejection(String failure) {
+            return new Result(null, null, -1, failure, null, true);
+        }
+
+        public Result(String failure) {
             this(null, null, -1, failure);
         }
 
@@ -234,6 +275,12 @@ public final class HousePlacement {
         }
 
         private Result(BlockPos position, EnumFacing facing, long placementId, String failure, PlacedTemplate placed) {
+            this(position, facing, placementId, failure, placed, false);
+        }
+
+        private Result(BlockPos position, EnumFacing facing, long placementId, String failure, PlacedTemplate placed,
+                       boolean retryable) {
+            this.retryable = retryable;
             this.placed = placed;
             this.position = position;
             this.facing = facing;

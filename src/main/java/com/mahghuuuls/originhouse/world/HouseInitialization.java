@@ -7,7 +7,7 @@ import com.mahghuuuls.originhouse.placement.HousePlacement;
 import com.mahghuuuls.originhouse.equipment.FurnitureRepair;
 import com.mahghuuuls.originhouse.world.HouseHistory.Entry;
 import com.mahghuuuls.originhouse.world.HouseHistory.State;
-import net.minecraft.util.Rotation;
+import com.mahghuuuls.originhouse.search.SiteSearch;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
 import org.apache.logging.log4j.LogManager;
@@ -43,11 +43,17 @@ public final class HouseInitialization {
                 return null;
             }
             Entry intent = history.record(State.STARTED, original, null, null, -1, placement.fingerprint());
-            HousePlacement.Result result = placement.place(world, original, Rotation.values()[(int) (world.getSeed() >>> 1) & 3]);
+            HousePlacement.Result result = SiteSearch.find(world, original, placement);
             return protect(world, placement, decide(world, intent, result, false, true));
         } catch (IOException failure) {
             LOG.error("Cannot establish house history. Leaving spawn unchanged", failure);
             return protect(world, placement, null);
+        } finally {
+            if (placement.settings().diagnostics) {
+                BlockPos pos = world.getSpawnPoint();
+                LOG.info("Final spawn {} biome={} template={}", pos, world.getBiomeProvider().getBiome(pos).getRegistryName(),
+                        placement.settings().template);
+            }
         }
     }
 
