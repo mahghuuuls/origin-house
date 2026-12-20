@@ -259,6 +259,15 @@ public final class HousePlacement {
         public final String failure;
 
         public final boolean retryable;
+        private final String coverage;
+
+        public Result withCoverage(String detail) {
+            return new Result(position, facing, placementId, failure, placed, retryable, detail);
+        }
+
+        public String describeFailure(String reason) {
+            return coverage == null ? reason : coverage + " " + reason;
+        }
 
         public static Result rejection(String failure) {
             return new Result(null, null, -1, failure, null, true);
@@ -280,6 +289,12 @@ public final class HousePlacement {
 
         private Result(BlockPos position, EnumFacing facing, long placementId, String failure, PlacedTemplate placed,
                        boolean retryable) {
+            this(position, facing, placementId, failure, placed, retryable, null);
+        }
+
+        private Result(BlockPos position, EnumFacing facing, long placementId, String failure, PlacedTemplate placed,
+                       boolean retryable, String coverage) {
+            this.coverage = coverage;
             this.retryable = retryable;
             this.placed = placed;
             this.position = position;

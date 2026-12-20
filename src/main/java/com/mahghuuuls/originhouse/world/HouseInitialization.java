@@ -51,8 +51,14 @@ public final class HouseInitialization {
         } finally {
             if (placement.settings().diagnostics) {
                 BlockPos pos = world.getSpawnPoint();
-                LOG.info("Final spawn {} biome={} template={}", pos, world.getBiomeProvider().getBiome(pos).getRegistryName(),
-                        placement.settings().template);
+                String biome;
+                try {
+                    biome = String.valueOf(world.getBiomeProvider().getBiome(pos).getRegistryName());
+                } catch (RuntimeException | LinkageError unavailable) {
+                    // A failed provider must not turn a logged fallback into a startup crash.
+                    biome = "unavailable";
+                }
+                LOG.info("Final spawn {} biome={} template={}", pos, biome, placement.settings().template);
             }
         }
     }
@@ -118,7 +124,7 @@ public final class HouseInitialization {
                 history.record(recovering ? State.INTERRUPTED : State.FALLBACK, saved.original, null, null,
                         saved.id > 0 ? saved.id : result.placementId);
             }
-            LOG.warn("House fallback at {}: {}", world.getSpawnPoint(), failure);
+            LOG.warn("House fallback at {}: {}", world.getSpawnPoint(), result.describeFailure(failure));
             return null;
         }
         if (!acknowledged) {

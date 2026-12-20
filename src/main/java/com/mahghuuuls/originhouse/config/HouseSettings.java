@@ -39,7 +39,7 @@ public final class HouseSettings {
         String value = config.getString("template", "general", "",
                 "Pack template ID, for example example:starter. Leave empty to keep vanilla spawn. Restart after editing.");
         String radius = config.getString("searchRadius", "general", DEFAULT_RADIUS,
-                "Maximum horizontal spawn marker distance in blocks (1-2048).");
+                "Maximum horizontal spawn marker distance in blocks (1-10000).");
         String limit = config.getString("siteLimit", "general", DEFAULT_LIMIT,
                 "Maximum terrain sites (1-32). Rotations share a site.");
         String[] allowed = biomeList(config, "biomeWhitelist",
@@ -71,7 +71,7 @@ public final class HouseSettings {
         if (!value.isEmpty()) {
             try {
                 ResourceLocation template = identifier("template", value);
-                return new HouseSettings(template, null, number("searchRadius", radius, 2048),
+                return new HouseSettings(template, null, number("searchRadius", radius, 10000),
                         number("siteLimit", limit, 32), detail, ids("biomeWhitelist", allowed),
                         ids("biomeBlacklist", denied));
             } catch (IllegalArgumentException invalid) {

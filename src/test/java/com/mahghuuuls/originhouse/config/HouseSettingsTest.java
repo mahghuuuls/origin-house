@@ -30,7 +30,14 @@ class HouseSettingsTest {
         }
         assertEquals(1, HouseSettings.parse("pack:home", "1", "1", empty, empty, false).radius);
         assertEquals(2048, HouseSettings.parse("pack:home", "2048", "32", empty, empty, false).radius);
-        assertNotNull(HouseSettings.parse("pack:home", "2049", "1", empty, empty, false).error);
+        for (int valid : new int[] {2049, 10000}) {
+            assertEquals(valid, HouseSettings.parse("pack:home", String.valueOf(valid), "1", empty, empty, false).radius);
+        }
+        for (String invalid : new String[] {"0", "1.5", "10001"}) {
+            String error = HouseSettings.parse("pack:home", invalid, "1", empty, empty, false).error;
+            assertTrue(error.contains(invalid));
+            assertTrue(error.contains("1 to 10000"));
+        }
         assertNotNull(HouseSettings.parse("pack:home", "1", "33", empty, empty, false).error);
     }
 
