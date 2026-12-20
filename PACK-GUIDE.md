@@ -64,7 +64,7 @@ general {
     S:biomeBlacklist <
         minecraft:desert
     >
-    S:searchRadius=2048
+    S:searchRadius=10000
     S:siteLimit=8
     B:diagnostics=false
 }
@@ -76,9 +76,9 @@ Use one registered biome ID per line. The example permits plains. Empty lists al
 
 `searchRadius` measures straight-line horizontal distance in blocks from the original world spawn to the spawn marker. The boundary counts. The house can extend beyond that circle. Use a whole number from 1 to 10000.
 
-- A new configuration uses 2048. Omitting the setting gives the same default.
-- An existing `S:searchRadius=512` stays at 512. Replace that line if you want a wider search.
-- For a rare biome, try `S:searchRadius=10000`. A wider search can slow world creation. It cannot guarantee suitable terrain or the nearest house.
+- New configurations and files missing `searchRadius` use 10000.
+- Existing values such as 512 and 2048 stay in effect. To limit the search to the inner area, set `S:searchRadius=2048`.
+- A wider search can slow world creation. It cannot guarantee suitable terrain or the nearest house.
 
 On a standard generator, Origin House can rule out distant areas before checking individual blocks. If the generator's biome data cannot safely rule out areas, the search checks up to 2048 directly and samples farther away. A distant site can be missed. Every selected footprint still gets the full biome check.
 

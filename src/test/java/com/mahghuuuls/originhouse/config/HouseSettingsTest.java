@@ -18,7 +18,7 @@ class HouseSettingsTest {
     @Test
     void validatesDefaultsAndLimits() {
         HouseSettings defaults = HouseSettings.parse("pack:home");
-        assertEquals(2048, defaults.radius);
+        assertEquals(10000, defaults.radius);
         assertEquals(8, defaults.limit);
         assertFalse(defaults.diagnostics);
         assertTrue(defaults.allows(new ResourceLocation("mod:land")));

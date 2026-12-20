@@ -12,7 +12,7 @@ import net.minecraftforge.common.config.Configuration;
 
 public final class HouseSettings {
     private static final Pattern ID = Pattern.compile("[a-z0-9_-][a-z0-9_.-]*:[a-z0-9_-][a-z0-9_.-]*(/[a-z0-9_-][a-z0-9_.-]*)*");
-    private static final String DEFAULT_RADIUS = "2048";
+    private static final String DEFAULT_RADIUS = "10000";
     private static final String DEFAULT_LIMIT = "8";
     public final ResourceLocation template;
     public final String error;
