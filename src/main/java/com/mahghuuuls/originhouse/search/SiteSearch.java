@@ -2,9 +2,11 @@ package com.mahghuuuls.originhouse.search;
 
 import java.util.ArrayList;
 import java.util.Comparator;
-import java.util.List;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import com.mahghuuuls.originhouse.config.HouseSettings;
 import com.mahghuuuls.originhouse.placement.Footprint;
@@ -13,19 +15,21 @@ import com.mahghuuuls.originhouse.placement.HousePlacement.Result;
 import net.minecraft.util.Rotation;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.WorldServer;
-import net.minecraft.world.biome.Biome;
 import org.apache.logging.log4j.LogManager;
 
 /** Probe one site per patch before spending the remaining budget inside previously visited patches. */
 public final class SiteSearch {
-    private static final int SIDE = 64;
+    static final int SIDE = 64;
     private static final Rotation[] TURNS = Rotation.values();
     private final int radius;
     private final int limit;
     private final int firstTurn;
     private final Footprint[] bounds = new Footprint[4];
     private final int margin;
-    private int sites;
+    private final Set<BlockPos> chargedSites = new HashSet<>();
+    private int screened;
+    private int detailed;
+    private boolean lostTrust;
     private int requests;
     private String lastReason;
     private final StringBuilder attempts = new StringBuilder();
@@ -52,18 +56,14 @@ public final class SiteSearch {
         SiteSearch search = new SiteSearch(settings.radius, settings.limit, (int) (world.getSeed() >>> 1) & 3,
                 placement.footprint());
         Border border = (x, z) -> world.getWorldBorder().contains(new BlockPos(x, 0, z));
-        Result result = search.run(origin, border, (x, z, size) -> {
-            if (settings.whitelist.isEmpty() && settings.blacklist.isEmpty()) {
-                return (a, b, f) -> true;
-            }
-            Biome[] map = world.getBiomeProvider().getBiomes(null, x, z, size, size, false);
-            return new BiomeGrid(x, z, size, i -> map[i] != null && settings.allows(map[i].getRegistryName()));
-        }, (pos, turn) -> placement.place(world, pos, turn));
+        WorldBiomes biomes = new WorldBiomes(world.getBiomeProvider(), settings, placement.footprint(), search.margin);
+        Result result = search.run(origin, border, biomes, (pos, turn) -> placement.place(world, pos, turn));
         if (settings.diagnostics) {
             LogManager.getLogger("Origin House").info(
-                    "Validated {} whitelist={} blacklist={} radius={} sites={}/{} requests={} markers={} outcome={}",
-                    settings.template, settings.whitelist, settings.blacklist, settings.radius, search.sites,
-                    settings.limit, search.requests, search.attempts, result.failure == null ? "completed" : result.failure);
+                    "Validated {} whitelist={} blacklist={} radius={} sites={}/{} requests={} markers={} outcome={} reliable={} screened={} detailed={}",
+                    settings.template, settings.whitelist, settings.blacklist, settings.radius, search.chargedSites.size(),
+                    settings.limit, search.requests, search.attempts, result.failure == null ? "completed" : result.failure,
+                    biomes.reliable() && !search.lostTrust, search.screened, search.detailed);
         }
         return result;
     }
@@ -77,6 +77,8 @@ public final class SiteSearch {
     }
 
     interface Tiles {
+        default boolean reliable() { return false; }
+        default boolean possible(int left, int top) { return true; }
         Grid sample(int x, int z, int size);
     }
 
@@ -89,6 +91,17 @@ public final class SiteSearch {
     }
 
     Result run(BlockPos origin, Border border, Tiles tiles, Placement placement) {
+        Map<BlockPos, Integer> deferred = new LinkedHashMap<>();
+        Result result = traverse(origin, border, tiles, placement, deferred);
+        // An unsupported coarse value invalidates earlier exclusions, never a terrain charge.
+        if (result == null && lostTrust) result = traverse(origin, border, tiles, placement, deferred);
+        if (result != null) return result;
+        return new Result(chargedSites.isEmpty() ? "No eligible biome footprint inside searchRadius " + radius
+                : "Unsuitable terrain at all " + chargedSites.size() + " eligible sites. Last refusal: " + lastReason);
+    }
+
+    private Result traverse(BlockPos origin, Border border, Tiles tiles, Placement placement,
+            Map<BlockPos, Integer> deferred) {
         List<BlockPos> patches = new ArrayList<>();
         List<BlockPos> offsets = new ArrayList<>();
         int reach = (radius + SIDE / 2) / SIDE;
@@ -105,11 +118,28 @@ public final class SiteSearch {
         Comparator<BlockPos> near = Comparator.comparingDouble(p -> p.distanceSq(BlockPos.ORIGIN));
         patches.sort(near);
         offsets.sort(near);
-        Map<BlockPos, Integer> deferred = new LinkedHashMap<>();
         for (int pass = 0; pass < 2; pass++) {
             for (BlockPos patch : pass == 0 ? patches : deferred.keySet()) {
+                // A conservative restart still owes untried patches their first attempt.
+                if (pass == 0 && deferred.containsKey(patch)) continue;
                 int baseX = origin.getX() + patch.getX();
                 int baseZ = origin.getZ() + patch.getZ();
+                int left = baseX - SIDE / 2;
+                int top = baseZ - SIDE / 2;
+                int dx = Math.max(0, Math.abs(patch.getX()) - SIDE / 2);
+                int dz = Math.max(0, Math.abs(patch.getZ()) - SIDE / 2);
+                if (!inside(dx, dz, radius)) continue;
+                if (!lostTrust && tiles.reliable() && !inside(dx, dz, 512)) {
+                    try {
+                        if (!tiles.possible(left, top)) {
+                            screened++;
+                            continue;
+                        }
+                    } catch (RuntimeException | LinkageError unsupported) {
+                        lostTrust = true;
+                        return null;
+                    }
+                }
                 Grid grid = null;
                 for (int k = deferred.getOrDefault(patch, 0); k < offsets.size(); k++) {
                     BlockPos offset = offsets.get(k);
@@ -119,7 +149,19 @@ public final class SiteSearch {
                         continue;
                     }
                     if (grid == null) {
-                        grid = tiles.sample(baseX - SIDE / 2 - margin, baseZ - SIDE / 2 - margin, SIDE + 2 * margin);
+                        boolean trusted = !lostTrust && tiles.reliable();
+                        detailed++;
+                        try {
+                            grid = tiles.sample(left - margin, top - margin, SIDE + 2 * margin);
+                            if (trusted && !tiles.reliable()) {
+                                lostTrust = true;
+                                return null;
+                            }
+                            if (grid == null) throw new IllegalStateException("No biome grid");
+                        } catch (RuntimeException | LinkageError failure) {
+                            return new Result("Incomplete search: exact biome data unavailable at " + x + "," + z
+                                    + " (" + failure.getClass().getSimpleName() + ")");
+                        }
                     }
                     boolean charged = false;
                     for (int i = 0; i < 4; i++) {
@@ -128,8 +170,8 @@ public final class SiteSearch {
                             continue;
                         }
                         if (!charged) {
+                            if (!chargedSites.add(new BlockPos(x, 0, z))) break;
                             charged = true;
-                            sites++;
                             attempts.append('(').append(x).append(',').append(z).append(')');
                         }
                         requests++;
@@ -140,7 +182,7 @@ public final class SiteSearch {
                         lastReason = answer.failure;
                     }
                     if (charged) {
-                        if (sites == limit) {
+                        if (chargedSites.size() == limit) {
                             return new Result("Exhausted siteLimit " + limit + ". Last refusal: " + lastReason);
                         }
                         if (pass == 0) {
@@ -151,7 +193,6 @@ public final class SiteSearch {
                 }
             }
         }
-        return new Result(sites == 0 ? "No eligible biome footprint inside searchRadius " + radius
-                : "Unsuitable terrain at all " + sites + " eligible sites. Last refusal: " + lastReason);
+        return null;
     }
 }

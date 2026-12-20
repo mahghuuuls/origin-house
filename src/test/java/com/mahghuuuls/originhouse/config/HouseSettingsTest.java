@@ -18,17 +18,18 @@ class HouseSettingsTest {
     @Test
     void validatesDefaultsAndLimits() {
         HouseSettings defaults = HouseSettings.parse("pack:home");
-        assertEquals(512, defaults.radius);
+        assertEquals(2048, defaults.radius);
         assertEquals(8, defaults.limit);
         assertFalse(defaults.diagnostics);
         assertTrue(defaults.allows(new ResourceLocation("mod:land")));
         String[] empty = {};
+        assertEquals(512, HouseSettings.parse("pack:home", "512", "8", empty, empty, false).radius);
         for (String invalid : new String[] {"0", "-1", "1.2", "bad", "2147483648", ""}) {
             assertNotNull(HouseSettings.parse("pack:home", invalid, "1", empty, empty, false).error);
             assertNotNull(HouseSettings.parse("pack:home", "1", invalid, empty, empty, false).error);
         }
-        assertNull(HouseSettings.parse("pack:home", "1", "1", empty, empty, false).error);
-        assertNull(HouseSettings.parse("pack:home", "2048", "32", empty, empty, false).error);
+        assertEquals(1, HouseSettings.parse("pack:home", "1", "1", empty, empty, false).radius);
+        assertEquals(2048, HouseSettings.parse("pack:home", "2048", "32", empty, empty, false).radius);
         assertNotNull(HouseSettings.parse("pack:home", "2049", "1", empty, empty, false).error);
         assertNotNull(HouseSettings.parse("pack:home", "1", "33", empty, empty, false).error);
     }
