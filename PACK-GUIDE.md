@@ -42,7 +42,7 @@ Wait for the chest to form. Check that the link points east into the interface. 
 
 ## Install the export
 
-Include the floor and roof. Declare exactly one `spawn` marker at the player's feet with room to stand on solid flooring. North turns with the house. Template air can leave existing terrain in place. The clear boxes remove obstructions in the room and doorway. The access command protects the two-block-high walk to the door and names its supporting floor in the last six coordinates. Check the validation report for marker (5, 1, 6) facing north, one access route and two clear boxes. Resolve problems before installing.
+Include the floor and roof. Declare exactly one `spawn` marker at the player's feet with room to stand on solid flooring. North turns with the house. An air block in the template does not request terrain removal, so a hillside can protrude into the house. The clear boxes remove obstructions in the room and doorway. The access command protects the two-block-high walk to the door and names its supporting floor in the last six coordinates. Check the validation report for marker (5, 1, 6) facing north, one access route and two clear boxes. Resolve problems before installing.
 
 The `contents` option keeps the stock. For empty storage omit it when capturing under a fresh name. Inspect modded blocks for retained upgrades and items before distribution.
 
@@ -64,13 +64,27 @@ general {
     S:biomeBlacklist <
         minecraft:desert
     >
-    S:searchRadius=512
+    S:searchRadius=2048
     S:siteLimit=8
     B:diagnostics=false
 }
 ~~~
 
-Use one registered biome ID per line. The example permits plains. Empty lists allow all biomes. An empty whitelist allows everything outside the blacklist, which takes priority. Every column under the rotated house must qualify. The radius measures horizontal distance from original spawn to the marker in blocks (1 to 2048, default 512). The terrain budget counts sites (1 to 32, default 8). Rotations share a site.
+Use one registered biome ID per line. The example permits plains. Empty lists allow all biomes. An empty whitelist allows everything outside the blacklist, which takes priority. Every column in the rotated footprint must qualify, including declared access and supports. For example, a marker in plains fails this whitelist if the doorway extends into a forest.
+
+## Choose how far to search
+
+`searchRadius` measures straight-line horizontal distance in blocks from the original world spawn to the spawn marker. The boundary counts. The house can extend beyond that circle. Use a whole number from 1 to 10000.
+
+- A new configuration uses 2048. Omitting the setting gives the same default.
+- An existing `S:searchRadius=512` stays at 512. Replace that line if you want a wider search.
+- For a rare biome, try `S:searchRadius=10000`. A wider search can slow world creation. It cannot guarantee suitable terrain or the nearest house.
+
+On a standard generator, Origin House can rule out distant areas before checking individual blocks. If the generator's biome data cannot safely rule out areas, the search checks up to 2048 directly and samples farther away. A distant site can be missed. Every selected footprint still gets the full biome check.
+
+`siteLimit` is a separate terrain budget from 1 to 32, with a default of 8. A rejected biome costs no site. Trying several rotations at the same marker costs one site. A placement, a terminal error or an exhausted budget can end the search early. Raising this limit can generate many more chunks even if every site fails.
+
+Restart after editing the settings and create a fresh world to try them. A save keeps its original decision, including a failed search. Raising the radius does not retry placement there.
 
 ## Verify in a new world
 
@@ -81,7 +95,10 @@ Vanilla spawn protection may prevent non-operators using the table. To disable p
 ## Diagnose a missed start
 
 - For `House fallback`, read the reason in the server log. Check file names, template ID, installed blocks, biome IDs and marker. Revalidate the export in the authoring world.
-- Set `B:diagnostics=true` for a new test world. With no eligible footprint check the lists and radius. With terrain refusals check slope, obstacles and space, then try more sites. Vanilla fallback can put players outside both filters.
+- `No eligible biome footprint inside searchRadius 2048` means the search finished without finding a matching footprint. Check the biome lists or increase the radius.
+- `Incomplete biome coverage. Fully searched 2048 blocks, requested 10000` means some distant areas went unchecked. The warning appears even with diagnostics off. It can include a terrain refusal or site-limit reason.
+- `Exhausted siteLimit 8. Last refusal: terrain` means the search spent all eight sites. Check the slope, obstacles and building space. A `liquid` refusal can mean too much water. Consider a different biome or a larger site budget.
+- Set `B:diagnostics=true` for a new test world to log the filters, marker attempts, patches skipped and final spawn. The biome filters apply only to house placement. If placement fails, the original vanilla spawn stays in effect, even in a blacklisted biome.
 - A `Check storage equipment` warning identifies failed repair. A safe house can still be used. Inspect the master, cable face, interface and chest near the logged position.
 - An obstructed marker triggers a nearby safety search. If that fails, vanilla arrival applies. Unconfirmed interrupted placement does not trigger another build.
 - To turn off placement for new worlds, leave `S:template=` empty and restart. Editing the configuration does not rebuild an existing house.
