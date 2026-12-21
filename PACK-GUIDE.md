@@ -1,76 +1,146 @@
-# Start a world in a furnished house
+# Build your own starting house
 
-This example builds a 15 by 11 house, seven blocks high. New players face a Storage Request Table linked to a Colossal Chest through its interface. The house and its chest are shared.
+**Build by hand in Creative or use a house you already have.** A room made entirely from vanilla blocks works. You only need commands after you finish building.
 
-Use Minecraft 1.12.2. Install [Structure Abstractions 1.2.0](https://www.curseforge.com/minecraft/mc-mods/structure-abstractions/files/10451708) or later and Origin House on the server or in the local instance for single player. Dedicated clients can omit both. For this example install Simple Storage Network 2.0.1, Colossal Chests 1.7.3 and Cyclops Core 1.6.7 on both sides. Vanilla builds can omit these three.
+Once your house is ready, use Structure Abstractions commands to save it, mark where players arrive and check the export. Then tell Origin House which export to place in a new world. Everyone shares one house and its supplies.
 
-## Build in a disposable world
+## 1. Build or choose a house
 
-Use a fresh Creative superflat world with commands enabled. Leave the template setting empty during construction. These commands overwrite blocks. Fly near (-43, 43, -190) to keep the site loaded. Run one line at a time in chat. Omit the slash at the server console.
+Install Origin House and [Structure Abstractions 1.2.0 or later](https://www.curseforge.com/minecraft/mc-mods/structure-abstractions/files/10451708) on the Minecraft 1.12.2 Cleanroom server or single-player instance. Players joining a dedicated server can omit both. Install any mods supplying blocks on both sides.
 
-~~~text
-/fill -48 40 -204 -34 46 -194 minecraft:planks 0 hollow
-/fill -47 40 -203 -35 40 -195 minecraft:planks 1
-/fill -47 46 -203 -35 46 -195 minecraft:planks 5
-/fill -48 42 -202 -48 44 -196 minecraft:glass
-/fill -34 42 -202 -34 44 -196 minecraft:glass
-/fill -43 41 -194 -43 42 -194 minecraft:air
-/fill -44 46 -201 -38 46 -199 minecraft:glowstone
-/setblock -36 41 -196 minecraft:crafting_table
-/setblock -37 41 -196 minecraft:furnace 2
-/fill -39 41 -202 -38 42 -201 colossalchests:chest_wall
-/setblock -39 41 -201 colossalchests:interface
-/setblock -38 41 -201 colossalchests:colossal_chest
-/setblock -43 41 -201 storagenetwork:request
-/setblock -41 41 -201 storagenetwork:kabel
-/setblock -40 41 -201 storagenetwork:storage_kabel 0 replace {direction:5,itemStorage:{inventoryFace:"east"}}
-/setblock -42 41 -201 storagenetwork:master
-~~~
+Use a Creative world with commands enabled, or work in a copy of an existing world where you can run commands. Leave `S:template=` empty in `config/originhouse.cfg` while building.
 
-Wait for the chest to form. Check that the link points east into the interface. The first command below sets the first slot to 17 diamonds. Skip it for your own inventory. If the block check fails, fix the chest before capture.
+**Already have a house?** Choose a safe place to stand inside and a clear path to the door. Continue to [step 2](#2-find-the-capture-corners) with your own coordinates.
 
-~~~text
-/replaceitem block -38 41 -201 slot.container.0 minecraft:diamond 17
-/testforblock -38 41 -201 colossalchests:colossal_chest
-/structureabstractions capture stock -48 40 -204 -34 46 -194 contents
-/structureabstractions declare stock marker spawn -43 41 -198 north
-/structureabstractions declare stock clear -47 41 -203 -35 45 -195
-/structureabstractions declare stock clear -43 41 -194 -43 42 -194
-/structureabstractions declare stock access -43 41 -198 -43 42 -194 -43 40 -198 -43 40 -194
-/structureabstractions validate export stock
-~~~
+**Starting from scratch?** Try this simple layout in a flat area. Place each block as you normally would.
 
-## Install the export
+1. Lay a rectangular floor 15 blocks wide from west to east and 11 blocks deep from north to south.
+2. Build the outer walls five blocks high above the floor. Leave a doorway one block wide and two blocks high in the south wall, six blocks from the west edge counting the corner as one.
+3. Add a flat roof above the walls. The whole build is now seven blocks tall. Add some light and furnish the room however you like.
+4. Walk four blocks north from the doorway. This is the example arrival spot. Leave the walk back to the door clear. If you like, place a crafting table three blocks farther north so players see it when they arrive.
 
-Include the floor and roof. Declare exactly one `spawn` marker at the player's feet with room to stand on solid flooring. North turns with the house. An air block in the template does not request terrain removal, so a hillside can protrude into the house. The clear boxes remove obstructions in the room and doorway. The access command protects the two-block-high walk to the door and names its supporting floor in the last six coordinates. Check the validation report for marker (5, 1, 6) facing north, one access route and two clear boxes. Resolve problems before installing.
+The diagrams use this layout. Your house can be a different size or shape. The numbers below describe one build at a specific location. Even if you follow the same layout, use your own coordinates if you built elsewhere.
 
-The `contents` option keeps the stock. For empty storage omit it when capturing under a fresh name. Inspect modded blocks for retained upgrades and items before distribution.
+## 2. Find the capture corners
 
-Stop the game or server. Copy `stock.nbt` and `stock.sa.json` from `structureabstractions/exports/` in the authoring game directory to these paths in the destination game directory. Leave capture metadata behind.
+Open the debug screen with **F3**. Stand on a block and read the integer **Block** coordinates for your feet. The block directly under you is one lower on Y. Record all positions as **X Y Z**, including any minus signs.
+
+Imagine a box around everything you want to save. Pick opposite corners, including the outer walls, floor, roof and any overhang. In the example, A is the northwest corner of the floor and B is the southeast corner of the roof. They are at different heights.
+
+![Top view of a 15 by 11 house. Corner A is northwest, B southeast. Spawn S faces crafting table T to the north. The exit D is four blocks south of S.](docs/guide/floor-plan.svg)
+
+*Each square is one block. A and B show the horizontal positions of the corners. The colored letters are guide labels only. No marker block is needed in the game.*
+
+| Record | Example X Y Z | What to pick in your house |
+| --- | --- | --- |
+| A | `-48 40 -204` | Lowest corner, on the floor block itself |
+| B | `-34 46 -194` | Opposite highest corner, including the roof |
+| S | `-43 41 -198` | Open space at the player's feet |
+| D | `-43 41 -194` | Open space at the bottom of the doorway |
+
+## 3. Capture the house
+
+Run the commands below one line at a time in chat. Substitute your own coordinates before pressing Enter. Pick a short lowercase export name. Here we use `cabin`. After the name, enter the three coordinates of A followed by the three coordinates of B. Both ends count. The example spans 15 blocks on X, 7 on Y and 11 on Z.
 
 ~~~text
-config/structureabstractions/templates/originhouse/stock.nbt
-config/structureabstractions/templates/originhouse/stock.sa.json
+/structureabstractions capture cabin -48 40 -204 -34 46 -194
 ~~~
 
-Create or edit `config/originhouse.cfg`. Use one general section.
+To leave a few torches and some bread for the first arrivals, place them in a chest before capture and add `contents` to the end of the command. Otherwise, ordinary chests start empty. Everyone shares the same supplies. Vanilla spawn protection can restrict access on servers. To save a second version without replacing the first, use a fresh name and use that same name in all later steps.
+
+## 4. Set the first arrival
+
+Stand where you want new players to appear. Record your feet position S and check the direction you face on F3. Leave two blocks of open space above a solid floor. In this example the floor is at Y = 40, so the player's feet go at Y = 41.
+
+![Side view. The feet and head occupy Y 41 and 42. The route runs south from the marker to the door above floor blocks at Y 40.](docs/guide/side-view.svg)
+
+*The gold blocks show optional ceiling lights. The blue arrow shows where the player looks. The green arrow shows the way out. They can point in different directions.*
+
+Declare exactly one marker named `spawn`. Replace `cabin` with your export name, then use S and the direction you chose. The marker and facing rotate with the house.
+
+~~~text
+/structureabstractions declare cabin marker spawn -43 41 -198 north
+~~~
+
+## 5. Keep the room and exit clear
+
+An air block in the capture does not by itself remove terrain. A hillside could fill part of your room. Use `clear` to identify space that needs to stay open. Each line takes two opposite corners in the building world.
+
+- The first box covers the room inside the walls, from just above the floor to just below the ceiling.
+- The second covers the two air blocks in the doorway. Both have the same X and Z.
+
+~~~text
+/structureabstractions declare cabin clear -47 41 -203 -35 45 -195
+/structureabstractions declare cabin clear -43 41 -194 -43 42 -194
+~~~
+
+Use `access` for the walk from S to D. Choose a straight, unobstructed path for your first test. This command takes **four positions** in order.
+
+| Part | First corner | Opposite corner |
+| --- | --- | --- |
+| Walkable space | Feet at S, `-43 41 -198` | Head height at D, `-43 42 -194` |
+| Supporting floor | Under S, `-43 40 -198` | Under D, `-43 40 -194` |
+
+The first six numbers describe the open route. The last six describe the solid floor beneath it. Keep the support blocks out of your clear boxes.
+
+~~~text
+/structureabstractions declare cabin access -43 41 -198 -43 42 -194 -43 40 -198 -43 40 -194
+~~~
+
+## 6. Validate the export
+
+Run this in the building world before copying any files.
+
+~~~text
+/structureabstractions validate export cabin
+~~~
+
+Look for `No problems`. For this example the report should show a 15 by 7 by 11 template, one spawn marker at `5,1,6` facing north, one access route with support and two clear boxes.
+
+**Why did the coordinates change?** Commands use positions in the building world. The report measures from the template's minimum corner. From A, the marker is five blocks east, one up and six south. Keep using the world coordinates in your commands.
+
+## 7. Install the export
+
+Stop the game or server. Create the destination folders if needed. Copy `cabin.nbt` and `cabin.sa.json` from `structureabstractions/exports/` in the authoring game directory to these paths in the destination game directory. Leave capture metadata behind.
+
+~~~text
+config/structureabstractions/templates/originhouse/cabin.nbt
+config/structureabstractions/templates/originhouse/cabin.sa.json
+~~~
+
+## 8. Select the house
+
+Create or edit `config/originhouse.cfg` in the destination instance. Use one `general` section. The folder `originhouse` and file name `cabin` become `originhouse:cabin`. If you chose a different name, use it in both filenames and after the colon.
+
+Start with the following settings. If you already have a `general` section, change its template line and leave both biome lists empty for the first test.
 
 ~~~text
 general {
-    S:template=originhouse:stock
-    S:biomeWhitelist <
-        minecraft:plains
-    >
-    S:biomeBlacklist <
-        minecraft:desert
-    >
-    S:searchRadius=10000
-    S:siteLimit=8
-    B:diagnostics=false
+    S:template=originhouse:cabin
 }
 ~~~
 
-Use one registered biome ID per line. The example permits plains. Empty lists allow all biomes. An empty whitelist allows everything outside the blacklist, which takes priority. Every column in the rotated footprint must qualify, including declared access and supports. For example, a marker in plains fails this whitelist if the doorway extends into a forest.
+## Verify in a new world
+
+Restart and create a **new** world. A superflat plains world is a simple first test. Keep the building world for future edits.
+
+1. Join as a new player. Check that you appear at the spot you marked, looking the way you intended relative to the house. The whole house can turn during placement.
+2. Walk to the exit. Check that the floor is solid and the doorway is clear.
+3. Look for `Completed house` in `logs/latest.log`. Structure Abstractions may warn that the marker has no handler. Origin House reads it from the placement result.
+
+If you start outside, see [Diagnose a missed start](#diagnose-a-missed-start).
+
+## Optional biome filters
+
+The setting above allows every biome. To limit the entire house footprint to plains, add these lines inside `general` or edit the existing list.
+
+~~~text
+    S:biomeWhitelist <
+        minecraft:plains
+    >
+~~~
+
+The blacklist takes priority over the whitelist. Every column in the rotated footprint must qualify, including access routes and supports. A marker in plains fails this whitelist if the doorway extends into forest.
 
 ## Choose how far to search
 
@@ -86,12 +156,6 @@ On a standard generator, Origin House can rule out distant areas before checking
 
 Restart after editing the settings and create a fresh world to try them. A save keeps its original decision, including a failed search. Raising the radius does not retry placement there.
 
-## Verify in a new world
-
-Restart with a new superflat plains world, seed 10482. Join as a new player. Structure Abstractions can warn that the spawn marker has no handler. Origin House reads that marker from the placement result. Look for `Completed house` in `logs/latest.log`. Check the doorway, floor and facing. Bring seven diamonds. Open the request table, confirm 17 diamonds, deposit seven and retrieve all 24. Check the physical chest is empty. Restart and check it stays empty. Returning players keep their own position.
-
-Vanilla spawn protection may prevent non-operators using the table. To disable protection for the entire spawn area, set `spawn-protection=0` in `server.properties` and restart.
-
 ## Diagnose a missed start
 
 - For `House fallback`, read the reason in the server log. Check file names, template ID, installed blocks, biome IDs and marker. Revalidate the export in the authoring world.
@@ -99,6 +163,5 @@ Vanilla spawn protection may prevent non-operators using the table. To disable p
 - `Incomplete biome coverage. Fully searched 2048 blocks, requested 10000` means some distant areas went unchecked. The warning appears even with diagnostics off. It can include a terrain refusal or site-limit reason.
 - `Exhausted siteLimit 8. Last refusal: terrain` means the search spent all eight sites. Check the slope, obstacles and building space. A `liquid` refusal can mean too much water. Consider a different biome or a larger site budget.
 - Set `B:diagnostics=true` for a new test world to log the filters, marker attempts, patches skipped and final spawn. The biome filters apply only to house placement. If placement fails, the original vanilla spawn stays in effect, even in a blacklisted biome.
-- A `Check storage equipment` warning identifies failed repair. A safe house can still be used. Inspect the master, cable face, interface and chest near the logged position.
 - An obstructed marker triggers a nearby safety search. If that fails, vanilla arrival applies. Unconfirmed interrupted placement does not trigger another build.
 - To turn off placement for new worlds, leave `S:template=` empty and restart. Editing the configuration does not rebuild an existing house.

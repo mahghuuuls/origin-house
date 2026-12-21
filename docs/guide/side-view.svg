@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="584" viewBox="0 0 1000 584">
+<rect x="0" y="0" width="1000" height="584" fill="#f6f8f6" rx="20" />
+<text x="40" y="47" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="31" text-anchor="start">Where the player stands</text>
+<text x="40" y="79" fill="#183347" font-family="Segoe UI,Arial,sans-serif" font-weight="500" font-size="19" text-anchor="start">Side view along X = -43   /   North is left</text>
+<rect x="92" y="402" width="45" height="45" fill="#a16a43" rx="2" />
+<text x="72" y="432" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="19" text-anchor="end">40</text>
+<text x="114" y="482" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="500" font-size="18" text-anchor="middle">-204</text>
+<rect x="138" y="402" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="184" y="402" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="230" y="402" width="45" height="45" fill="#a16a43" rx="2" />
+<text x="252" y="482" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="500" font-size="18" text-anchor="middle">-201</text>
+<rect x="276" y="402" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="322" y="402" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="368" y="402" width="45" height="45" fill="#007b71" rx="2" />
+<text x="390" y="482" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="500" font-size="18" text-anchor="middle">-198</text>
+<rect x="414" y="402" width="45" height="45" fill="#007b71" rx="2" />
+<rect x="460" y="402" width="45" height="45" fill="#007b71" rx="2" />
+<rect x="506" y="402" width="45" height="45" fill="#007b71" rx="2" />
+<rect x="552" y="402" width="45" height="45" fill="#007b71" rx="2" />
+<text x="574" y="482" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="500" font-size="18" text-anchor="middle">-194</text>
+<rect x="92" y="356" width="45" height="45" fill="#a16a43" rx="2" />
+<text x="72" y="386" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="19" text-anchor="end">41</text>
+<rect x="138" y="356" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="184" y="356" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="230" y="356" width="45" height="45" fill="#286497" rx="2" />
+<rect x="276" y="356" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="322" y="356" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="368" y="356" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="414" y="356" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="460" y="356" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="506" y="356" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="552" y="356" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="92" y="310" width="45" height="45" fill="#a16a43" rx="2" />
+<text x="72" y="340" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="19" text-anchor="end">42</text>
+<rect x="138" y="310" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="184" y="310" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="230" y="310" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="276" y="310" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="322" y="310" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="368" y="310" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="414" y="310" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="460" y="310" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="506" y="310" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="552" y="310" width="45" height="45" fill="#c3eadf" rx="2" />
+<rect x="92" y="264" width="45" height="45" fill="#a16a43" rx="2" />
+<text x="72" y="294" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="19" text-anchor="end">43</text>
+<rect x="138" y="264" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="184" y="264" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="230" y="264" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="276" y="264" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="322" y="264" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="368" y="264" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="414" y="264" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="460" y="264" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="506" y="264" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="552" y="264" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="92" y="218" width="45" height="45" fill="#a16a43" rx="2" />
+<text x="72" y="248" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="19" text-anchor="end">44</text>
+<rect x="138" y="218" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="184" y="218" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="230" y="218" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="276" y="218" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="322" y="218" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="368" y="218" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="414" y="218" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="460" y="218" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="506" y="218" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="552" y="218" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="92" y="172" width="45" height="45" fill="#a16a43" rx="2" />
+<text x="72" y="202" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="19" text-anchor="end">45</text>
+<rect x="138" y="172" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="184" y="172" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="230" y="172" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="276" y="172" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="322" y="172" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="368" y="172" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="414" y="172" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="460" y="172" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="506" y="172" width="45" height="45" fill="#ffedd2" rx="2" />
+<rect x="552" y="172" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="92" y="126" width="45" height="45" fill="#a16a43" rx="2" />
+<text x="72" y="156" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="600" font-size="19" text-anchor="end">46</text>
+<rect x="138" y="126" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="184" y="126" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="230" y="126" width="45" height="45" fill="#eaaa51" rx="2" />
+<rect x="276" y="126" width="45" height="45" fill="#eaaa51" rx="2" />
+<rect x="322" y="126" width="45" height="45" fill="#eaaa51" rx="2" />
+<rect x="368" y="126" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="414" y="126" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="460" y="126" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="506" y="126" width="45" height="45" fill="#a16a43" rx="2" />
+<rect x="552" y="126" width="45" height="45" fill="#a16a43" rx="2" />
+<text x="72" y="112" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="17" text-anchor="end">Y</text>
+<text x="72" y="482" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="17" text-anchor="end">Z</text>
+<rect x="236" y="361" width="34" height="34" fill="#286497" rx="4" />
+<text x="253" y="385" fill="white" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle">T</text>
+<rect x="374" y="361" width="34" height="34" fill="#007b71" rx="4" />
+<text x="391" y="385" fill="white" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle">S</text>
+<rect x="558" y="361" width="34" height="34" fill="#b2461d" rx="4" />
+<text x="575" y="385" fill="white" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="20" text-anchor="middle">D</text>
+<path d="M393 341V319M392 329H308M319 320L308 329L319 338" stroke="#286497" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M419 379H540M530 369L540 379L530 389" stroke="#007b71" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="634" y="148" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="22" text-anchor="start">Y = 46    Roof</text>
+<text x="634" y="181" fill="#183347" font-family="Segoe UI,Arial,sans-serif" font-weight="500" font-size="19" text-anchor="start">Include the whole roof.</text>
+<text x="634" y="239" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="22" text-anchor="start">Y = 42    Headroom</text>
+<text x="634" y="272" fill="#183347" font-family="Segoe UI,Arial,sans-serif" font-weight="500" font-size="19" text-anchor="start">Keep this row free above the path.</text>
+<text x="634" y="329" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="22" text-anchor="start">Y = 41    Feet</text>
+<text x="634" y="362" fill="#183347" font-family="Segoe UI,Arial,sans-serif" font-weight="500" font-size="19" text-anchor="start">Place the marker in air at S.</text>
+<text x="634" y="419" fill="#17364a" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="22" text-anchor="start">Y = 40    Support</text>
+<text x="634" y="452" fill="#183347" font-family="Segoe UI,Arial,sans-serif" font-weight="500" font-size="19" text-anchor="start">Solid floor from S through D.</text>
+<text x="92" y="541" fill="#286497" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="19" text-anchor="start">T   Crafting table</text>
+<text x="337" y="541" fill="#007b71" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="19" text-anchor="start">S   Spawn marker</text>
+<text x="590" y="541" fill="#b2461d" font-family="Segoe UI,Arial,sans-serif" font-weight="700" font-size="19" text-anchor="start">D   Doorway</text>
+</svg>
